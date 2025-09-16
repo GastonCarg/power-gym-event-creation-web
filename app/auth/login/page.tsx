@@ -3,14 +3,21 @@
 import type React from "react"
 
 import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { Dumbbell } from "@/components/icons"
+
+function DumbbellIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M6.5 6.5h11v11h-11z" />
+      <path d="M6.5 6.5L5 5" />
+      <path d="M6.5 17.5L5 19" />
+      <path d="M17.5 6.5L19 5" />
+      <path d="M17.5 17.5L19 19" />
+    </svg>
+  )
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -42,70 +49,77 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           {/* Power Gym Branding */}
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Dumbbell className="h-8 w-8 text-primary" />
-              <h1 className="text-2xl font-bold text-primary">Power Gym</h1>
+              <DumbbellIcon className="h-8 w-8 text-blue-600" />
+              <h1 className="text-2xl font-bold text-blue-600">Power Gym</h1>
             </div>
-            <p className="text-muted-foreground">Sistema de Gestión de Eventos</p>
+            <p className="text-gray-600">Sistema de Gestión de Eventos</p>
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">Iniciar Sesión</CardTitle>
-              <CardDescription>
-                Ingresa tu email y contraseña para acceder
-                <br />
-                <span className="text-xs text-muted-foreground mt-2 block">
-                  Tip: Usa un email con "admin" para acceso de administrador
-                </span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+          {/* Login Card */}
+          <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+            <div className="p-6">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Iniciar Sesión</h2>
+                <p className="text-gray-600 mt-2">Ingresa tu email y contraseña para acceder</p>
+                <p className="text-xs text-gray-500 mt-2">Tip: Usa un email con "admin" para acceso de administrador</p>
+              </div>
+
               <form onSubmit={handleLogin}>
-                <div className="flex flex-col gap-6">
-                  <div className="grid gap-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
+                <div className="space-y-4">
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                      Email
+                    </label>
+                    <input
                       id="email"
                       type="email"
                       placeholder="tu@email.com"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="password">Contraseña</Label>
-                    <Input
+                  <div>
+                    <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                      Contraseña
+                    </label>
+                    <input
                       id="password"
                       type="password"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
-                  {error && <p className="text-sm text-destructive">{error}</p>}
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  {error && <p className="text-sm text-red-600">{error}</p>}
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
                     {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
-                  </Button>
+                  </button>
                 </div>
                 <div className="mt-4 text-center text-sm">
-                  ¿No tienes cuenta?{" "}
+                  <span className="text-gray-600">¿No tienes cuenta? </span>
                   <Link
                     href="/auth/register"
-                    className="underline underline-offset-4 text-primary hover:text-primary/80"
+                    className="text-blue-600 hover:text-blue-500 underline underline-offset-4"
                   >
                     Regístrate
                   </Link>
                 </div>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -138,6 +138,46 @@ class MockSupabaseClient {
           }),
           then: async (callback: any) => callback({ data: [], error: null }),
         }),
+        order: (column: string, options?: { ascending?: boolean }) => ({
+          eq: (column: string, value: any) => ({
+            single: async () => ({ data: null, error: null }),
+            limit: (count: number) => ({
+              then: async (callback: any) => callback({ data: [], error: null }),
+            }),
+            then: async (callback: any) => callback({ data: [], error: null }),
+          }),
+          limit: (count: number) => ({
+            then: async (callback: any) => callback({ data: [], error: null }),
+          }),
+          then: async (callback: any) => callback({ data: [], error: null }),
+        }),
+        gte: (column: string, value: any) => ({
+          not: (column: string, operator: string, value: any) => ({
+            order: (column: string, options?: { ascending?: boolean }) => ({
+              limit: (count: number) => ({
+                then: async (callback: any) => callback({ data: [], error: null }),
+              }),
+              then: async (callback: any) => callback({ data: [], error: null }),
+            }),
+            then: async (callback: any) => callback({ data: [], error: null }),
+          }),
+          order: (column: string, options?: { ascending?: boolean }) => ({
+            limit: (count: number) => ({
+              then: async (callback: any) => callback({ data: [], error: null }),
+            }),
+            then: async (callback: any) => callback({ data: [], error: null }),
+          }),
+          then: async (callback: any) => callback({ data: [], error: null }),
+        }),
+        not: (column: string, operator: string, value: any) => ({
+          order: (column: string, options?: { ascending?: boolean }) => ({
+            limit: (count: number) => ({
+              then: async (callback: any) => callback({ data: [], error: null }),
+            }),
+            then: async (callback: any) => callback({ data: [], error: null }),
+          }),
+          then: async (callback: any) => callback({ data: [], error: null }),
+        }),
         then: async (callback: any) => callback({ data: [], error: null }),
       }),
       insert: (data: any) => ({

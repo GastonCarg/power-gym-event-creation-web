@@ -9,7 +9,8 @@ export default async function HomePage() {
   } = await supabase.auth.getUser()
 
   if (user) {
-    redirect("/dashboard")
+    const isAdmin = user.user_metadata?.role === "admin"
+    redirect(isAdmin ? "/admin/dashboard" : "/user/dashboard")
   } else {
     redirect("/auth/login")
   }
