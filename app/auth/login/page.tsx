@@ -36,10 +36,16 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: {
+          emailRedirectTo:
+            process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback`,
+        },
       })
       if (error) throw error
 
-      const isAdmin = data.user?.user_metadata?.role === "admin"
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single()
+
+      const isAdmin = profile?.role === "admin"
       router.push(isAdmin ? "/admin/dashboard" : "/user/dashboard")
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "Ocurrió un error")
