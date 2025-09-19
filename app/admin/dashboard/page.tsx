@@ -1,7 +1,7 @@
-import { createClient } from "@/lib/supabase/server"
-import { StatsCard } from "@/components/stats-card"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, Users, DollarSign, Clock, CheckCircle } from "lucide-react"
+import { StatsCard } from "@/components/stats-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
+import { Calendar, CheckCircle, Clock, DollarSign, Users } from "lucide-react";
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient()

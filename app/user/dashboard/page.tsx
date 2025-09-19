@@ -1,37 +1,36 @@
-import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, Dumbbell, LogOut } from "lucide-react"
-import Link from "next/link"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
+import { Calendar, Clock, Dumbbell, LogOut } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function UserDashboardPage() {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login")
+    redirect("/auth/login");
   }
 
-  // Get user profile
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
-  // Get user's registrations
   const { data: userRegistrations } = await supabase
     .from("registrations")
-    .select(`
-      *,
-      events(*)
-    `)
+    .select(`*,events(*)`)
     .eq("user_id", user.id)
-    .order("registration_date", { ascending: false })
+    .order("registration_date", { ascending: false });
 
-  // Get available events (active and not registered)
-  const registeredEventIds = userRegistrations?.map((reg) => reg.event_id) || []
+  const registeredEventIds =
+    userRegistrations?.map((reg) => reg.event_id) || [];
 
   const { data: availableEvents } = await supabase
     .from("events")
@@ -39,7 +38,7 @@ export default async function UserDashboardPage() {
     .eq("is_active", true)
     .gte("start_date", new Date().toISOString())
     .not("id", "in", `(${registeredEventIds.join(",") || "null"})`)
-    .order("start_date", { ascending: true })
+    .order("start_date", { ascending: true });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10">
@@ -51,11 +50,17 @@ export default async function UserDashboardPage() {
               <Dumbbell className="h-8 w-8 text-primary" />
               <div>
                 <h1 className="text-2xl font-bold text-primary">Power Gym</h1>
-                <p className="text-sm text-muted-foreground">Bienvenido, {profile?.full_name || user.email}</p>
+                <p className="text-sm text-muted-foreground">
+                  Bienvenido, {profile?.full_name || user.email}
+                </p>
               </div>
             </div>
             <form action="/auth/signout" method="post">
-              <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 bg-transparent"
+              >
                 <LogOut className="h-4 w-4" />
                 Cerrar Sesión
               </Button>
@@ -91,12 +96,16 @@ export default async function UserDashboardPage() {
                         </Badge>
                       </div>
                       <div className="text-right">
-                        <p className="text-2xl font-bold text-primary">${event.price}</p>
+                        <p className="text-2xl font-bold text-primary">
+                          ${event.price}
+                        </p>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-muted-foreground mb-4">{event.description}</p>
+                    <p className="text-muted-foreground mb-4">
+                      {event.description}
+                    </p>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
@@ -104,14 +113,19 @@ export default async function UserDashboardPage() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock className="h-4 w-4" />
-                        {new Date(event.start_date).toLocaleTimeString("es-ES", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {new Date(event.start_date).toLocaleTimeString(
+                          "es-ES",
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }
+                        )}
                       </div>
                     </div>
                     <Link href={`/events/${event.id}`}>
-                      <Button className="w-full">Ver Detalles e Inscribirse</Button>
+                      <Button className="w-full">
+                        Ver Detalles e Inscribirse
+                      </Button>
                     </Link>
                   </CardContent>
                 </Card>
@@ -119,7 +133,9 @@ export default async function UserDashboardPage() {
               {!availableEvents?.length && (
                 <Card>
                   <CardContent className="text-center py-8">
-                    <p className="text-muted-foreground">No hay eventos disponibles en este momento</p>
+                    <p className="text-muted-foreground">
+                      No hay eventos disponibles en este momento
+                    </p>
                   </CardContent>
                 </Card>
               )}
@@ -135,16 +151,26 @@ export default async function UserDashboardPage() {
                   <CardHeader>
                     <div className="flex justify-between items-start">
                       <div>
-                        <CardTitle className="text-lg">{registration.events?.title}</CardTitle>
+                        <CardTitle className="text-lg">
+                          {registration.events?.title}
+                        </CardTitle>
                         <Badge
-                          variant={registration.payment_status === "completed" ? "default" : "secondary"}
+                          variant={
+                            registration.payment_status === "completed"
+                              ? "default"
+                              : "secondary"
+                          }
                           className="mt-2"
                         >
-                          {registration.payment_status === "completed" ? "Pagado" : "Pendiente"}
+                          {registration.payment_status === "completed"
+                            ? "Pagado"
+                            : "Pendiente"}
                         </Badge>
                       </div>
                       <div className="text-right">
-                        <p className="text-xl font-bold">${registration.events?.price}</p>
+                        <p className="text-xl font-bold">
+                          ${registration.events?.price}
+                        </p>
                       </div>
                     </div>
                   </CardHeader>
@@ -152,11 +178,15 @@ export default async function UserDashboardPage() {
                     <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
-                        {new Date(registration.events?.start_date || "").toLocaleDateString("es-ES")}
+                        {new Date(
+                          registration.events?.start_date || ""
+                        ).toLocaleDateString("es-ES")}
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock className="h-4 w-4" />
-                        {new Date(registration.events?.start_date || "").toLocaleTimeString("es-ES", {
+                        {new Date(
+                          registration.events?.start_date || ""
+                        ).toLocaleTimeString("es-ES", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
@@ -164,7 +194,10 @@ export default async function UserDashboardPage() {
                     </div>
                     {registration.payment_status === "pending" && (
                       <Link href={`/payment/${registration.id}`}>
-                        <Button variant="outline" className="w-full bg-transparent">
+                        <Button
+                          variant="outline"
+                          className="w-full bg-transparent"
+                        >
                           Completar Pago
                         </Button>
                       </Link>
@@ -175,7 +208,9 @@ export default async function UserDashboardPage() {
               {!userRegistrations?.length && (
                 <Card>
                   <CardContent className="text-center py-8">
-                    <p className="text-muted-foreground">No tienes inscripciones aún</p>
+                    <p className="text-muted-foreground">
+                      No tienes inscripciones aún
+                    </p>
                   </CardContent>
                 </Card>
               )}
@@ -184,5 +219,5 @@ export default async function UserDashboardPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

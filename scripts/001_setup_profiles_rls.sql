@@ -15,7 +15,7 @@ CREATE POLICY "Users can update their own profile" ON profiles
 CREATE POLICY "Admins can view all profiles" ON profiles
   FOR SELECT USING (
     EXISTS (
-      SELECT 1 FROM profiles 
+      SELECT 1 FROM profiles
       WHERE id = auth.uid() AND role = 'admin'
     )
   );
@@ -30,7 +30,7 @@ CREATE POLICY "Everyone can view active events" ON events
 CREATE POLICY "Admins can manage all events" ON events
   FOR ALL USING (
     EXISTS (
-      SELECT 1 FROM profiles 
+      SELECT 1 FROM profiles
       WHERE id = auth.uid() AND role = 'admin'
     )
   );
@@ -48,7 +48,7 @@ CREATE POLICY "Users can create their own registrations" ON registrations
 CREATE POLICY "Admins can view all registrations" ON registrations
   FOR SELECT USING (
     EXISTS (
-      SELECT 1 FROM profiles 
+      SELECT 1 FROM profiles
       WHERE id = auth.uid() AND role = 'admin'
     )
   );
@@ -56,7 +56,7 @@ CREATE POLICY "Admins can view all registrations" ON registrations
 CREATE POLICY "Admins can update all registrations" ON registrations
   FOR UPDATE USING (
     EXISTS (
-      SELECT 1 FROM profiles 
+      SELECT 1 FROM profiles
       WHERE id = auth.uid() AND role = 'admin'
     )
   );

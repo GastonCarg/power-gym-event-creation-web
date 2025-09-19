@@ -1,36 +1,42 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { Dumbbell } from "@/components/icons"
+import { Dumbbell } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function RegisterPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [fullName, setFullName] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const supabase = createClient()
-    setIsLoading(true)
-    setError(null)
+    e.preventDefault();
+    const supabase = createClient();
+    setIsLoading(true);
+    setError(null);
 
     if (password !== confirmPassword) {
-      setError("Las contraseñas no coinciden")
-      setIsLoading(false)
-      return
+      setError("Las contraseñas no coinciden");
+      setIsLoading(false);
+      return;
     }
 
     try {
@@ -42,16 +48,16 @@ export default function RegisterPage() {
             full_name: fullName,
           },
         },
-      })
-      if (error) throw error
+      });
+      if (error) throw error;
 
-      router.push("/user/dashboard")
+      router.push("/user/dashboard");
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Ocurrió un error")
+      setError(error instanceof Error ? error.message : "Ocurrió un error");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center p-6">
@@ -63,13 +69,17 @@ export default function RegisterPage() {
               <Dumbbell className="h-8 w-8 text-primary" />
               <h1 className="text-2xl font-bold text-primary">Power Gym</h1>
             </div>
-            <p className="text-muted-foreground">Sistema de Gestión de Eventos</p>
+            <p className="text-muted-foreground">
+              Sistema de Gestión de Eventos
+            </p>
           </div>
 
           <Card>
             <CardHeader>
               <CardTitle className="text-2xl">Crear Cuenta</CardTitle>
-              <CardDescription>Regístrate para acceder a los eventos</CardDescription>
+              <CardDescription>
+                Regístrate para acceder a los eventos
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleRegister}>
@@ -107,7 +117,9 @@ export default function RegisterPage() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="confirmPassword">Confirmar Contraseña</Label>
+                    <Label htmlFor="confirmPassword">
+                      Confirmar Contraseña
+                    </Label>
                     <Input
                       id="confirmPassword"
                       type="password"
@@ -123,7 +135,10 @@ export default function RegisterPage() {
                 </div>
                 <div className="mt-4 text-center text-sm">
                   ¿Ya tienes cuenta?{" "}
-                  <Link href="/auth/login" className="underline underline-offset-4 text-primary hover:text-primary/80">
+                  <Link
+                    href="/auth/login"
+                    className="underline underline-offset-4 text-primary hover:text-primary/80"
+                  >
                     Inicia sesión
                   </Link>
                 </div>
@@ -133,5 +148,5 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

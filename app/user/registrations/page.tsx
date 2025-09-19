@@ -1,10 +1,10 @@
-import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, DollarSign, ArrowLeft, Dumbbell } from "lucide-react"
-import Link from "next/link"
-import { redirect } from "next/navigation"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
+import { ArrowLeft, Calendar, Clock, DollarSign, Dumbbell } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function UserRegistrationsPage() {
   const supabase = await createClient()
@@ -17,7 +17,6 @@ export default async function UserRegistrationsPage() {
     redirect("/auth/login")
   }
 
-  // Get user's registrations
   const { data: registrations } = await supabase
     .from("registrations")
     .select(`

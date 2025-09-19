@@ -1,7 +1,7 @@
-import type React from "react"
-import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
-import { AdminSidebar } from "@/components/admin-sidebar"
+import { AdminSidebar } from "@/components/admin-sidebar";
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import type React from "react";
 
 export default async function AdminLayout({
   children,

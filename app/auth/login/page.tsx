@@ -1,58 +1,67 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { createClient } from "@/lib/supabase/client"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 function DumbbellIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <path d="M6.5 6.5h11v11h-11z" />
       <path d="M6.5 6.5L5 5" />
       <path d="M6.5 17.5L5 19" />
       <path d="M17.5 6.5L19 5" />
       <path d="M17.5 17.5L19 19" />
     </svg>
-  )
+  );
 }
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const supabase = createClient()
-    setIsLoading(true)
-    setError(null)
+    e.preventDefault();
+    const supabase = createClient();
+    setIsLoading(true);
+    setError(null);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
-        options: {
-          emailRedirectTo:
-            process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback`,
-        },
-      })
-      if (error) throw error
+      });
+      if (error) throw error;
 
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single()
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .single();
 
-      const isAdmin = profile?.role === "admin"
-      router.push(isAdmin ? "/admin/dashboard" : "/user/dashboard")
+      // TODO: Handle no profile case
+      if (!profile) throw new Error("Usuario no encontrado");
+
+      const isAdmin = profile?.role === "admin";
+      router.push(isAdmin ? "/admin/dashboard" : "/user/dashboard");
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Ocurrió un error")
+      setError(error instanceof Error ? error.message : "Ocurrió un error");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-6">
@@ -71,15 +80,24 @@ export default function LoginPage() {
           <div className="bg-white rounded-lg shadow-lg border border-gray-200">
             <div className="p-6">
               <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Iniciar Sesión</h2>
-                <p className="text-gray-600 mt-2">Ingresa tu email y contraseña para acceder</p>
-                <p className="text-xs text-gray-500 mt-2">Tip: Usa un email con "admin" para acceso de administrador</p>
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Iniciar Sesión
+                </h2>
+                <p className="text-gray-600 mt-2">
+                  Ingresa tu email y contraseña para acceder
+                </p>
+                <p className="text-xs text-gray-500 mt-2">
+                  Tip: Usa un email con "admin" para acceso de administrador
+                </p>
               </div>
 
               <form onSubmit={handleLogin}>
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Email
                     </label>
                     <input
@@ -93,7 +111,10 @@ export default function LoginPage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="password"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Contraseña
                     </label>
                     <input
@@ -129,5 +150,5 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
