@@ -1,27 +1,28 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import { Suspense } from "react"
-import "./globals.css"
+import { Loader } from "@/components/loader";
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import type React from "react";
+import { Suspense } from "react";
+import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Power Gym - Gestión de Eventos",
   description: "Sistema de gestión de eventos para Power Gym",
   generator: "v0.app",
-}
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="es">
       <body className={inter.className}>
-        <Suspense fallback={null}>{children}</Suspense>
+        <Suspense fallback={<Loader />}>{children}</Suspense>
       </body>
     </html>
-  )
+  );
 }

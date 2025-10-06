@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
+import { getAvailableEvents, getUserProfile, getUserRegistrations } from "@/lib/userData";
 import { Calendar, Clock, Dumbbell, LogOut } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -16,29 +17,18 @@ export default async function UserDashboardPage() {
   if (!user) {
     redirect("/auth/login");
   }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  const { data: userRegistrations } = await supabase
-    .from("registrations")
-    .select(`*,events(*)`)
-    .eq("user_id", user.id)
-    .order("registration_date", { ascending: false });
+  const profile = await getUserProfile(supabase, user.id);
+  const userRegistrations = await getUserRegistrations(supabase, user.id);
 
   const registeredEventIds =
     userRegistrations?.map((reg) => reg.event_id) || [];
 
-  const { data: availableEvents } = await supabase
-    .from("events")
-    .select("*")
-    .eq("is_active", true)
-    .gte("start_date", new Date().toISOString())
-    .not("id", "in", `(${registeredEventIds.join(",") || "null"})`)
-    .order("start_date", { ascending: true });
+  const availableEvents = await getAvailableEvents(
+    supabase,
+    registeredEventIds
+  );
+
+  console.log({ availableEvents });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10">

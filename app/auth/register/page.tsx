@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type React from "react";
+import { useState } from "react";
 
 import { Dumbbell } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -14,9 +17,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -32,6 +32,12 @@ export default function RegisterPage() {
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
+
+    if (password.length < 8) {
+      setError("La contraseña debe tener al menos 8 caracteres.");
+      setIsLoading(false);
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Las contraseñas no coinciden");
@@ -59,11 +65,50 @@ export default function RegisterPage() {
     }
   };
 
+  const handleSetPassword = (e: React.FormEvent<HTMLInputElement> | string) => {
+    let value: string;
+    if (typeof e === "string") {
+      value = e;
+    } else {
+      value = (e.target as HTMLInputElement).value;
+    }
+
+    setPassword(value);
+
+    const isSecure =
+      value.length >= 8 &&
+      /[A-Za-z]/.test(value) &&
+      /\d/.test(value) &&
+      /[^A-Za-z0-9]/.test(value);
+
+    if (!value) return setError("La contraseña no puede estar vacía.");
+
+    if (value.length > 8 && !isSecure) {
+      setError(
+        "La contraseña debe tener al menos 8 caracteres, incluir letras, números y un signo especial."
+      );
+      return;
+    }
+
+    if (error) {
+      setError(null);
+      return;
+    }
+  };
+
+  const handleConfirmPassword = (value: string) => {
+    setConfirmPassword(value);
+
+    if (error) {
+      setError(null);
+      return;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10 flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
-          {/* Power Gym Branding */}
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Dumbbell className="h-8 w-8 text-primary" />
@@ -113,7 +158,7 @@ export default function RegisterPage() {
                       type="password"
                       required
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => handleSetPassword(e.target.value)}
                     />
                   </div>
                   <div className="grid gap-2">
@@ -125,7 +170,7 @@ export default function RegisterPage() {
                       type="password"
                       required
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={(e) => handleConfirmPassword(e.target.value)}
                     />
                   </div>
                   {error && <p className="text-sm text-destructive">{error}</p>}

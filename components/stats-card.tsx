@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import type { LucideIcon } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { LucideIcon } from "lucide-react";
 
 interface StatsCardProps {
   title: string
@@ -9,7 +9,7 @@ interface StatsCardProps {
   trend?: {
     value: number
     isPositive: boolean
-  }
+  },
 }
 
 export function StatsCard({ title, value, description, icon: Icon, trend }: StatsCardProps) {

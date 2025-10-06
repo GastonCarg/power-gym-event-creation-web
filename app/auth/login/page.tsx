@@ -3,27 +3,10 @@
 import type React from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { Dumbbell, LoaderPinwheel } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-function DumbbellIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="M6.5 6.5h11v11h-11z" />
-      <path d="M6.5 6.5L5 5" />
-      <path d="M6.5 17.5L5 19" />
-      <path d="M17.5 6.5L19 5" />
-      <path d="M17.5 17.5L19 19" />
-    </svg>
-  );
-}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -58,10 +41,18 @@ export default function LoginPage() {
       router.push(isAdmin ? "/admin/dashboard" : "/user/dashboard");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "Ocurrió un error");
-    } finally {
-      setIsLoading(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <LoaderPinwheel className="h-8 w-8 text-blue-600 mx-auto animate-spin" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-6">
@@ -70,7 +61,7 @@ export default function LoginPage() {
           {/* Power Gym Branding */}
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <DumbbellIcon className="h-8 w-8 text-blue-600" />
+              <Dumbbell className="h-8 w-8 text-blue-600" />
               <h1 className="text-2xl font-bold text-blue-600">Power Gym</h1>
             </div>
             <p className="text-gray-600">Sistema de Gestión de Eventos</p>
@@ -85,9 +76,6 @@ export default function LoginPage() {
                 </h2>
                 <p className="text-gray-600 mt-2">
                   Ingresa tu email y contraseña para acceder
-                </p>
-                <p className="text-xs text-gray-500 mt-2">
-                  Tip: Usa un email con "admin" para acceso de administrador
                 </p>
               </div>
 
