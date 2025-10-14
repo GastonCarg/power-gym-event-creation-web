@@ -1,6 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 
-export async function getUserProfile(supabase: SupabaseClient, userId: string) {
+export async function getUserProfile(supabase: SupabaseClient, userId: string): Promise<any> {
   const { data, error } = await supabase
     .from("profiles")
     .select("*")
@@ -10,23 +10,22 @@ export async function getUserProfile(supabase: SupabaseClient, userId: string) {
   return data;
 }
 
-export async function getUserRegistrations(supabase: SupabaseClient, userId: string) {
+export async function getUserRegistrations(supabase: SupabaseClient, userId: string): Promise<any[]> {
   const { data, error } = await supabase
     .from("registrations")
     .select("*, events(*)")
     .eq("user_id", userId);
   if (error) throw error;
-  return data;
+  return data || [];
 }
 
-export async function getAvailableEvents(supabase: SupabaseClient, excludeEventIds: string[] = []) {
-  const query = supabase.from("events").select("*").eq("is_active", true).gte("start_date", new Date().toISOString());
-
-  if (excludeEventIds.length > 0) {
-    query.not("id", "in", `(${excludeEventIds.map((id) => `${id}`).join(",")})`);
-  }
-
-  const { data, error } = await query.order("start_date", { ascending: true }).limit(5);
+export async function getUserRole(supabase: SupabaseClient, userId: string): Promise<string> {
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .single();
   if (error) throw error;
-  return data;
+  if (!profile) throw new Error("Usuario no encontrado");
+  return profile.role;
 }

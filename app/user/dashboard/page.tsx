@@ -1,8 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAvailableEvents } from "@/lib/eventsData";
 import { createClient } from "@/lib/supabase/server";
-import { getAvailableEvents, getUserProfile, getUserRegistrations } from "@/lib/userData";
+import { getUserProfile, getUserRegistrations } from "@/lib/userData";
 import { Calendar, Clock, Dumbbell, LogOut } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -27,8 +28,6 @@ export default async function UserDashboardPage() {
     supabase,
     registeredEventIds
   );
-
-  console.log({ availableEvents });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10">

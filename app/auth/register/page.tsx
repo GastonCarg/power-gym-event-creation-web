@@ -55,15 +55,30 @@ export default function RegisterPage() {
           },
         },
       });
-      if (error) throw error;
 
-      router.push("/user/dashboard");
+      if (error) {
+        throw error;
+      }
+
+      if (!data.session && data.user) {
+        if (data.user.user_metadata?.email_verified === false) {
+          setError(
+            "Este correo ya está registrado. Revisa tu email para validarlo."
+          );
+        } else {
+          setError("Este correo ya está registrado. Intenta iniciar sesión.");
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      router.push("/auth/login");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "Ocurrió un error");
-    } finally {
       setIsLoading(false);
     }
   };
+
 
   const handleSetPassword = (e: React.FormEvent<HTMLInputElement> | string) => {
     let value: string;
@@ -145,7 +160,7 @@ export default function RegisterPage() {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="tu@email.com"
+                      placeholder="example@email.com"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
