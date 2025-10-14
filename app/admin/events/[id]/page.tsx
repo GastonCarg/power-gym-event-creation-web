@@ -1,39 +1,58 @@
-import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, DollarSign, ArrowLeft, Edit, CheckCircle, XCircle } from "lucide-react"
-import Link from "next/link"
-import { notFound } from "next/navigation"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
+import {
+  ArrowLeft,
+  Calendar,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  Edit,
+  XCircle,
+} from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export default async function EventDetailsPage({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }) {
-  const { id } = await params
-  const supabase = await createClient()
+  const { id } = await params;
+  const supabase = await createClient();
 
   // Get event details
-  const { data: event } = await supabase.from("events").select("*").eq("id", id).single()
+  const { data: event } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", id)
+    .single();
 
   if (!event) {
-    notFound()
+    notFound();
   }
 
   // Get registrations for this event
   const { data: registrations } = await supabase
     .from("registrations")
-    .select(`
+    .select(
+      `
       *,
       profiles(full_name, email)
-    `)
+    `
+    )
     .eq("event_id", id)
-    .order("registration_date", { ascending: false })
+    .order("registration_date", { ascending: false });
 
-  const paidRegistrations = registrations?.filter((reg) => reg.payment_status === "completed") || []
-  const pendingRegistrations = registrations?.filter((reg) => reg.payment_status === "pending") || []
-  const totalRevenue = paidRegistrations.reduce((sum, reg) => sum + event.price, 0)
+  const paidRegistrations =
+    registrations?.filter((reg) => reg.payment_status === "completed") || [];
+  const pendingRegistrations =
+    registrations?.filter((reg) => reg.payment_status === "pending") || [];
+  const totalRevenue = paidRegistrations.reduce(
+    (sum, reg) => sum + event.price,
+    0
+  );
 
   return (
     <div className="p-6 space-y-6">
@@ -46,7 +65,9 @@ export default async function EventDetailsPage({
         </Link>
         <div className="flex-1">
           <h1 className="text-3xl font-bold">{event.title}</h1>
-          <p className="text-muted-foreground">Detalles del evento e inscripciones</p>
+          <p className="text-muted-foreground">
+            Detalles del evento e inscripciones
+          </p>
         </div>
         <Link href={`/admin/events/${id}/edit`}>
           <Button className="gap-2">
@@ -68,7 +89,9 @@ export default async function EventDetailsPage({
                 <Badge variant={event.is_active ? "default" : "secondary"}>
                   {event.is_active ? "Activo" : "Inactivo"}
                 </Badge>
-                <Badge variant="outline">{event.event_type.replace("_", " ").toUpperCase()}</Badge>
+                <Badge variant="outline">
+                  {event.event_type.replace("_", " ").toUpperCase()}
+                </Badge>
               </div>
 
               {event.description && (
@@ -100,11 +123,13 @@ export default async function EventDetailsPage({
                       {new Date(event.start_date).toLocaleTimeString("es-ES", {
                         hour: "2-digit",
                         minute: "2-digit",
+                        timeZone: "UTC",
                       })}{" "}
                       -{" "}
                       {new Date(event.end_date).toLocaleTimeString("es-ES", {
                         hour: "2-digit",
                         minute: "2-digit",
+                        timeZone: "UTC",
                       })}
                     </p>
                   </div>
@@ -121,11 +146,20 @@ export default async function EventDetailsPage({
             <CardContent>
               <div className="space-y-4">
                 {registrations?.map((registration) => (
-                  <div key={registration.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div
+                    key={registration.id}
+                    className="flex items-center justify-between p-3 border rounded-lg"
+                  >
                     <div>
-                      <p className="font-medium">{registration.profiles?.full_name || registration.profiles?.email}</p>
+                      <p className="font-medium">
+                        {registration.profiles?.full_name ||
+                          registration.profiles?.email}
+                      </p>
                       <p className="text-sm text-muted-foreground">
-                        Inscrito el {new Date(registration.registration_date).toLocaleDateString("es-ES")}
+                        Inscrito el{" "}
+                        {new Date(
+                          registration.registration_date
+                        ).toLocaleDateString("es-ES")}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -144,7 +178,9 @@ export default async function EventDetailsPage({
                   </div>
                 ))}
                 {!registrations?.length && (
-                  <p className="text-center text-muted-foreground py-8">No hay inscripciones para este evento</p>
+                  <p className="text-center text-muted-foreground py-8">
+                    No hay inscripciones para este evento
+                  </p>
                 )}
               </div>
             </CardContent>
@@ -162,12 +198,18 @@ export default async function EventDetailsPage({
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="text-2xl font-bold text-primary">${event.price}</p>
-                <p className="text-sm text-muted-foreground">Precio por persona</p>
+                <p className="text-2xl font-bold text-primary">
+                  ${event.price}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Precio por persona
+                </p>
               </div>
 
               <div>
-                <p className="text-2xl font-bold">{registrations?.length || 0}</p>
+                <p className="text-2xl font-bold">
+                  {registrations?.length || 0}
+                </p>
                 <p className="text-sm text-muted-foreground">
                   Total inscripciones
                   {event.max_participants && ` / ${event.max_participants}`}
@@ -175,23 +217,35 @@ export default async function EventDetailsPage({
               </div>
 
               <div>
-                <p className="text-2xl font-bold text-green-600">{paidRegistrations.length}</p>
-                <p className="text-sm text-muted-foreground">Pagos completados</p>
+                <p className="text-2xl font-bold text-green-600">
+                  {paidRegistrations.length}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Pagos completados
+                </p>
               </div>
 
               <div>
-                <p className="text-2xl font-bold text-yellow-600">{pendingRegistrations.length}</p>
-                <p className="text-sm text-muted-foreground">Pagos pendientes</p>
+                <p className="text-2xl font-bold text-yellow-600">
+                  {pendingRegistrations.length}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Pagos pendientes
+                </p>
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-2xl font-bold text-primary">${totalRevenue.toFixed(2)}</p>
-                <p className="text-sm text-muted-foreground">Ingresos totales</p>
+                <p className="text-2xl font-bold text-primary">
+                  ${totalRevenue.toFixed(2)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Ingresos totales
+                </p>
               </div>
             </CardContent>
           </Card>
         </div>
       </div>
     </div>
-  )
+  );
 }

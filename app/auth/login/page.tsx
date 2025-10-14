@@ -10,12 +10,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
-  const [isResetting, setIsResetting] = useState(false);
+  const [isResetting, setIsResetting] = useState<boolean>(false);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -32,7 +32,7 @@ export default function LoginPage() {
       });
       if (error) throw error;
 
-      const role = await getUserRole(supabase, data.user.id);
+      const role: string = await getUserRole(supabase, data.user.id);
 
       const isAdmin = role === "admin";
       router.push(isAdmin ? "/admin/dashboard" : "/user/dashboard");

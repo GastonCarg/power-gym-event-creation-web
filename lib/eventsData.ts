@@ -21,7 +21,9 @@ export async function getAllEvents(supabase: SupabaseClient) {
 export async function getActiveEvents(supabase: SupabaseClient) {
   const { data, error } = await supabase.from("events").select("*").eq("is_active", true);
   if (error) throw error;
-  return data;
+
+  const activeEvents = data?.filter(event => new Date(event.start_date) >= new Date());
+  return activeEvents;
 }
 
 export async function getUpcomingEvents(supabase: SupabaseClient, limit: number = 5) {

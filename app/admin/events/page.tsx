@@ -103,6 +103,7 @@ export default async function AdminEventsPage() {
                     {new Date(event.start_date).toLocaleTimeString("es-ES", {
                       hour: "2-digit",
                       minute: "2-digit",
+                      timeZone: "UTC",
                     })}
                   </div>
                   <div className="flex items-center gap-1">

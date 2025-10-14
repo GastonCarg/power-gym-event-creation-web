@@ -31,6 +31,19 @@ export async function getRecentRegistrations(supabase: SupabaseClient, limit: nu
   return data;
 }
 
+export async function getUserRegistrations(supabase: SupabaseClient, userId: string) {
+  const { data, error } = await supabase
+    .from("registrations")
+    .select(`
+      *,
+      events(*)
+    `)
+    .eq("user_id", userId)
+    .order("registration_date", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
 export function calculateTotalRevenue(paidRegistrations: any[] | null): number {
   return (
     paidRegistrations?.reduce((sum, reg) => {

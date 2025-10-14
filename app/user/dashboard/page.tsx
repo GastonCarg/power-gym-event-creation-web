@@ -107,6 +107,7 @@ export default async function UserDashboardPage() {
                           {
                             hour: "2-digit",
                             minute: "2-digit",
+                            timeZone: "UTC",
                           }
                         )}
                       </div>
@@ -178,6 +179,7 @@ export default async function UserDashboardPage() {
                         ).toLocaleTimeString("es-ES", {
                           hour: "2-digit",
                           minute: "2-digit",
+                          timeZone: "UTC",
                         })}
                       </div>
                     </div>

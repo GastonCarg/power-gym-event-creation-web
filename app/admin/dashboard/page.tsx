@@ -128,13 +128,14 @@ export default async function AdminDashboardPage() {
                   <div>
                     <p className="font-medium">{event.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(event.start_date).toLocaleDateString("es-ES", {
+                      {new Date(event.start_date).toLocaleTimeString("es-ES", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
                         hour: "2-digit",
                         minute: "2-digit",
-                      })}
+                        timeZone: "UTC",
+                      })}{" "}
                     </p>
                   </div>
                   <div className="text-right">

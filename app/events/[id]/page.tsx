@@ -1,32 +1,44 @@
-import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, Users, DollarSign, ArrowLeft, Dumbbell } from "lucide-react"
-import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  DollarSign,
+  Dumbbell,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 
 export default async function EventDetailsPage({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }) {
-  const { id } = await params
-  const supabase = await createClient()
+  const { id } = await params;
+  const supabase = await createClient();
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login")
+    redirect("/auth/login");
   }
 
   // Get event details
-  const { data: event } = await supabase.from("events").select("*").eq("id", id).eq("is_active", true).single()
+  const { data: event } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", id)
+    .eq("is_active", true)
+    .single();
 
   if (!event) {
-    notFound()
+    notFound();
   }
 
   // Check if user is already registered
@@ -35,34 +47,38 @@ export default async function EventDetailsPage({
     .select("*")
     .eq("event_id", id)
     .eq("user_id", user.id)
-    .single()
+    .single();
 
   // Get registration count
-  const { data: registrations } = await supabase.from("registrations").select("id").eq("event_id", id)
+  const { data: registrations } = await supabase
+    .from("registrations")
+    .select("id")
+    .eq("event_id", id);
 
-  const registrationCount = registrations?.length || 0
-  const isEventFull = event.max_participants && registrationCount >= event.max_participants
+  const registrationCount = registrations?.length || 0;
+  const isEventFull =
+    event.max_participants && registrationCount >= event.max_participants;
 
   const handleRegistration = async () => {
-    "use server"
+    "use server";
 
-    const supabase = await createClient()
+    const supabase = await createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser()
+    } = await supabase.auth.getUser();
 
-    if (!user) return
+    if (!user) return;
 
     const { error } = await supabase.from("registrations").insert({
       event_id: id,
       user_id: user.id,
       payment_status: "pending",
-    })
+    });
 
     if (!error) {
-      redirect(`/events/${id}/registration-success`)
+      redirect(`/events/${id}/registration-success`);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10">
@@ -71,7 +87,11 @@ export default async function EventDetailsPage({
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 py-4">
             <Link href="/user/dashboard">
-              <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 bg-transparent"
+              >
                 <ArrowLeft className="h-4 w-4" />
                 Volver
               </Button>
@@ -92,10 +112,16 @@ export default async function EventDetailsPage({
               <CardHeader>
                 <div className="space-y-4">
                   <div>
-                    <CardTitle className="text-2xl mb-2">{event.title}</CardTitle>
+                    <CardTitle className="text-2xl mb-2">
+                      {event.title}
+                    </CardTitle>
                     <div className="flex gap-2">
-                      <Badge variant="default">{event.event_type.replace("_", " ").toUpperCase()}</Badge>
-                      {isEventFull && <Badge variant="destructive">Completo</Badge>}
+                      <Badge variant="default">
+                        {event.event_type.replace("_", " ").toUpperCase()}
+                      </Badge>
+                      {isEventFull && (
+                        <Badge variant="destructive">Completo</Badge>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -104,7 +130,9 @@ export default async function EventDetailsPage({
                 {event.description && (
                   <div>
                     <h3 className="font-semibold mb-2">Descripción</h3>
-                    <p className="text-muted-foreground leading-relaxed">{event.description}</p>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {event.description}
+                    </p>
                   </div>
                 )}
 
@@ -114,11 +142,14 @@ export default async function EventDetailsPage({
                     <div>
                       <p className="font-medium">Fecha</p>
                       <p className="text-sm text-muted-foreground">
-                        {new Date(event.start_date).toLocaleDateString("es-ES", {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })}
+                        {new Date(event.start_date).toLocaleDateString(
+                          "es-ES",
+                          {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          }
+                        )}
                       </p>
                     </div>
                   </div>
@@ -128,14 +159,19 @@ export default async function EventDetailsPage({
                     <div>
                       <p className="font-medium">Horario</p>
                       <p className="text-sm text-muted-foreground">
-                        {new Date(event.start_date).toLocaleTimeString("es-ES", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}{" "}
+                        {new Date(event.start_date).toLocaleTimeString(
+                          "es-ES",
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            timeZone: "UTC",
+                          }
+                        )}{" "}
                         -{" "}
                         {new Date(event.end_date).toLocaleTimeString("es-ES", {
                           hour: "2-digit",
                           minute: "2-digit",
+                          timeZone: "UTC",
                         })}
                       </p>
                     </div>
@@ -147,7 +183,10 @@ export default async function EventDetailsPage({
                       <p className="font-medium">Participantes</p>
                       <p className="text-sm text-muted-foreground">
                         {registrationCount}
-                        {event.max_participants ? ` / ${event.max_participants}` : ""} inscritos
+                        {event.max_participants
+                          ? ` / ${event.max_participants}`
+                          : ""}{" "}
+                        inscritos
                       </p>
                     </div>
                   </div>
@@ -156,7 +195,9 @@ export default async function EventDetailsPage({
                     <DollarSign className="h-5 w-5 text-primary" />
                     <div>
                       <p className="font-medium">Precio</p>
-                      <p className="text-sm text-muted-foreground">${event.price}</p>
+                      <p className="text-sm text-muted-foreground">
+                        ${event.price}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -172,8 +213,12 @@ export default async function EventDetailsPage({
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-primary">${event.price}</p>
-                  <p className="text-sm text-muted-foreground">Precio por persona</p>
+                  <p className="text-3xl font-bold text-primary">
+                    ${event.price}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Precio por persona
+                  </p>
                 </div>
 
                 {existingRegistration ? (
@@ -183,10 +228,15 @@ export default async function EventDetailsPage({
                     </Badge>
                     <p className="text-sm text-muted-foreground">
                       Estado del pago:{" "}
-                      {existingRegistration.payment_status === "completed" ? "Completado" : "Pendiente"}
+                      {existingRegistration.payment_status === "completed"
+                        ? "Completado"
+                        : "Pendiente"}
                     </p>
                     {existingRegistration.payment_status === "pending" && (
-                      <Button className="w-full bg-transparent" variant="outline">
+                      <Button
+                        className="w-full bg-transparent"
+                        variant="outline"
+                      >
                         Completar Pago
                       </Button>
                     )}
@@ -196,7 +246,9 @@ export default async function EventDetailsPage({
                     <Button disabled className="w-full">
                       Evento Completo
                     </Button>
-                    <p className="text-sm text-muted-foreground mt-2">No hay cupos disponibles</p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      No hay cupos disponibles
+                    </p>
                   </div>
                 ) : (
                   <form action={handleRegistration}>
@@ -214,5 +266,5 @@ export default async function EventDetailsPage({
         </div>
       </div>
     </div>
-  )
+  );
 }
