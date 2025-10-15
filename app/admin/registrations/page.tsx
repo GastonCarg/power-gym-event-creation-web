@@ -1,10 +1,10 @@
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { createClient } from "@/lib/supabase/server"
-import { CheckCircle, Clock, Filter, Search, XCircle } from "lucide-react"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { createClient } from "@/lib/supabase/server";
+import { CheckCircle, Clock, Filter, Search, XCircle } from "lucide-react";
 
 async function updatePaymentStatus(registrationId: string, status: string) {
   "use server"
@@ -100,7 +100,7 @@ export default async function AdminRegistrationsPage() {
                 <CheckCircle className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-primary">${totalRevenue.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-primary">${totalRevenue.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 <p className="text-sm text-muted-foreground">Ingresos Totales</p>
               </div>
             </div>
@@ -108,7 +108,6 @@ export default async function AdminRegistrationsPage() {
         </Card>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

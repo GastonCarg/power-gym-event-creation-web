@@ -19,21 +19,19 @@ export default async function AdminDashboardPage() {
 
   const events = await getAllEvents(supabase);
   const activeEvents = await getActiveEvents(supabase);
+  const upcomingEvents = await getUpcomingEvents(supabase, 5);
 
   const registrations = await getAllRegistrations(supabase);
   const paidRegistrations = await getPaidRegistrations(supabase);
   const totalRevenue = calculateTotalRevenue(paidRegistrations);
-
   const recentRegistrations = await getRecentRegistrations(supabase, 5);
-
-  const upcomingEvents = await getUpcomingEvents(supabase, 5);
 
   return (
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Dashboard</h1>
         <p className="text-muted-foreground">
-          Resumen general de eventos y inscripciones
+          Resumen general de eventos e inscripciones
         </p>
       </div>
 
@@ -58,7 +56,10 @@ export default async function AdminDashboardPage() {
         />
         <StatsCard
           title="Ingresos Totales"
-          value={`$${totalRevenue.toFixed(2)}`}
+          value={`$${totalRevenue.toLocaleString("es-AR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`}
           description="Pagos completados"
           icon={DollarSign}
         />

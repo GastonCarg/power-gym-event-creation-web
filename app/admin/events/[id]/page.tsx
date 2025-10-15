@@ -236,7 +236,7 @@ export default async function EventDetailsPage({
 
               <div className="pt-4 border-t">
                 <p className="text-2xl font-bold text-primary">
-                  ${totalRevenue.toFixed(2)}
+                  ${totalRevenue.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   Ingresos totales
