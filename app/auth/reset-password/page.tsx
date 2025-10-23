@@ -35,8 +35,8 @@ export default function ResetPasswordPage() {
 
       try {
         // Check if we have valid session parameters from the reset link
-        const accessToken = searchParams.get('access_token');
-        const refreshToken = searchParams.get('refresh_token');
+        const accessToken = searchParams.get("access_token");
+        const refreshToken = searchParams.get("refresh_token");
 
         if (accessToken && refreshToken) {
           // Set the session with the tokens from the URL
@@ -46,7 +46,7 @@ export default function ResetPasswordPage() {
           });
 
           if (error) {
-            console.error('Session error:', error);
+            console.error("Session error:", error);
             setIsValidSession(false);
             return;
           }
@@ -58,7 +58,9 @@ export default function ResetPasswordPage() {
           }
         } else {
           // Check if user is already logged in
-          const { data: { user } } = await supabase.auth.getUser();
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
           if (user) {
             setIsValidSession(true);
           } else {
@@ -66,7 +68,7 @@ export default function ResetPasswordPage() {
           }
         }
       } catch (error) {
-        console.error('Error checking session:', error);
+        console.error("Error checking session:", error);
         setIsValidSession(false);
       }
     };
@@ -128,9 +130,12 @@ export default function ResetPasswordPage() {
       setTimeout(() => {
         router.push("/dashboard");
       }, 2000);
-
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Ocurrió un error al actualizar la contraseña");
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Ocurrió un error al actualizar la contraseña"
+      );
       setIsLoading(false);
     }
   };
@@ -155,7 +160,11 @@ export default function ResetPasswordPage() {
 
   // Loading state
   if (isValidSession === null) {
-    return <Loader />;
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <Loader />
+      </div>
+    );
   }
 
   // Invalid session state
@@ -176,15 +185,19 @@ export default function ResetPasswordPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-2xl text-center">Enlace Inválido</CardTitle>
+                <CardTitle className="text-2xl text-center">
+                  Enlace Inválido
+                </CardTitle>
                 <CardDescription className="text-center">
-                  El enlace de restablecimiento de contraseña ha expirado o no es válido
+                  El enlace de restablecimiento de contraseña ha expirado o no
+                  es válido
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-center">
                   <p className="text-sm text-muted-foreground mb-4">
-                    Por favor, solicita un nuevo enlace de restablecimiento de contraseña
+                    Por favor, solicita un nuevo enlace de restablecimiento de
+                    contraseña
                   </p>
                   <Link href="/auth/login">
                     <Button className="w-full">
@@ -253,7 +266,9 @@ export default function ResetPasswordPage() {
                     <p className="text-sm text-emerald-600">{successMessage}</p>
                   )}
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Actualizando contraseña..." : "Actualizar Contraseña"}
+                    {isLoading
+                      ? "Actualizando contraseña..."
+                      : "Actualizar Contraseña"}
                   </Button>
                 </div>
                 <div className="mt-4 text-center text-sm">

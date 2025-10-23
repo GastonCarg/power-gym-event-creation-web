@@ -21,7 +21,15 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={inter.className}>
-        <Suspense fallback={<Loader />}>{children}</Suspense>
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+              <Loader />
+            </div>
+          }
+        >
+          {children}
+        </Suspense>
       </body>
     </html>
   );

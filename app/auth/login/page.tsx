@@ -2,9 +2,10 @@
 
 import type React from "react";
 
+import { Loader } from "@/components/loader";
 import { createClient } from "@/lib/supabase/client";
 import { getUserRole } from "@/lib/userData";
-import { Dumbbell, LoaderPinwheel } from "lucide-react";
+import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -86,10 +87,8 @@ export default function LoginPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <LoaderPinwheel className="h-8 w-8 text-blue-600 mx-auto animate-spin" />
-        </div>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <Loader />
       </div>
     );
   }

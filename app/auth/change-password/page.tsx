@@ -32,7 +32,9 @@ export default function ChangePasswordPage() {
   useEffect(() => {
     const getUser = async () => {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
       if (!user) {
         router.push("/auth/login");
@@ -104,9 +106,12 @@ export default function ChangePasswordPage() {
       setTimeout(() => {
         router.push("/dashboard");
       }, 2000);
-
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Ocurrió un error al cambiar la contraseña");
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Ocurrió un error al cambiar la contraseña"
+      );
       setIsLoading(false);
     }
   };
@@ -146,7 +151,9 @@ export default function ChangePasswordPage() {
 
   if (!user) {
     return (
-      <Loader />
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <Loader />
+      </div>
     );
   }
 
@@ -214,7 +221,9 @@ export default function ChangePasswordPage() {
                     <p className="text-sm text-emerald-600">{successMessage}</p>
                   )}
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? "Cambiando contraseña..." : "Cambiar Contraseña"}
+                    {isLoading
+                      ? "Cambiando contraseña..."
+                      : "Cambiar Contraseña"}
                   </Button>
                 </div>
                 <div className="mt-4 text-center text-sm">

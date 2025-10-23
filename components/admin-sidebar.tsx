@@ -1,27 +1,143 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
-import { Calendar, Users, BarChart3, Settings, LogOut, Dumbbell, Plus, Menu, X } from "lucide-react"
-import Link from "next/link"
-import { useState } from "react"
+import { Loader } from "@/components/loader";
+import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
+import {
+  BarChart3,
+  Calendar,
+  Dumbbell,
+  LogOut,
+  Menu,
+  Plus,
+  Settings,
+  Users,
+  X,
+} from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 
 interface AdminSidebarProps {
-  currentPath?: string
+  currentPath?: string;
+}
+
+interface SidebarHeaderProps {
+  showSubtitle?: boolean;
+}
+
+function SidebarHeader({ showSubtitle = true }: SidebarHeaderProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <Dumbbell className="h-8 w-8 text-primary" />
+      <div>
+        <h1 className="text-xl font-bold text-primary">Power Gym</h1>
+        {showSubtitle && (
+          <p className="text-sm text-muted-foreground">Panel Admin</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface MenuItem {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  href: string;
+  active: boolean;
+}
+
+interface SidebarNavigationProps {
+  menuItems: MenuItem[];
+  handleNavigation: (href: string) => void;
+}
+
+function SidebarNavigation({
+  menuItems,
+  handleNavigation,
+}: SidebarNavigationProps) {
+  return (
+    <nav className="flex-1 p-4">
+      <div className="space-y-2">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Button
+              key={item.href}
+              variant={item.active ? "default" : "ghost"}
+              className="w-full justify-start gap-2"
+              onClick={() => handleNavigation(item.href)}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </Button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6">
+        <Button
+          className="w-full gap-2"
+          onClick={() => handleNavigation("/admin/events/new")}
+        >
+          <Plus className="h-4 w-4" />
+          Crear Evento
+        </Button>
+      </div>
+    </nav>
+  );
+}
+
+interface SidebarFooterProps {
+  handleLogout: () => void;
+  isLoggingOut: boolean;
+}
+
+function SidebarFooter({ handleLogout, isLoggingOut }: SidebarFooterProps) {
+  return (
+    <div className="p-4 border-t">
+      <Button
+        variant="outline"
+        className="w-full gap-2 bg-transparent"
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+      >
+        <LogOut className="h-4 w-4" />
+        {isLoggingOut ? "Cerrando..." : "Cerrar Sesión"}
+      </Button>
+    </div>
+  );
 }
 
 export function AdminSidebar({ currentPath }: AdminSidebarProps) {
-  const router = useRouter()
-  const [isLoggingOut, setIsLoggingOut] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const router = useRouter();
+  const pathname = usePathname();
+  const isMobile = !useMediaQuery("(min-width: 768px)"); // md breakpoint
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  // Reset isNavigating when pathname changes (navigation completed)
+  useEffect(() => {
+    setIsNavigating(false);
+  }, [pathname]);
+
+  const handleNavigation = (href: string) => {
+    // Don't navigate if already on the target page
+    if (pathname === href) {
+      return;
+    }
+    setIsNavigating(true);
+    setIsMobileMenuOpen(false);
+    router.push(href);
+  };
 
   const handleLogout = async () => {
-    setIsLoggingOut(true)
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push("/auth/login")
-  }
+    setIsLoggingOut(true);
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/auth/login");
+  };
 
   const menuItems = [
     {
@@ -48,151 +164,87 @@ export function AdminSidebar({ currentPath }: AdminSidebarProps) {
       href: "/admin/settings",
       active: currentPath === "/admin/settings",
     },
-  ]
+  ];
 
   return (
     <>
-      {/* Mobile Header */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b">
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center gap-2">
-            <Dumbbell className="h-6 w-6 text-primary" />
-            <h1 className="text-lg font-bold text-primary">Power Gym</h1>
+      {isMobile ? (
+        <>
+          <div className="fixed top-0 left-0 right-0 z-40 bg-white border-b">
+            <div className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-2">
+                <Dumbbell className="h-6 w-6 text-primary" />
+                <h1 className="text-lg font-bold text-primary">Power Gym</h1>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsMobileMenuOpen(true)}
+              >
+                <Menu className="h-6 w-6" />
+              </Button>
+            </div>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsMobileMenuOpen(true)}
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
-        </div>
-      </div>
 
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 bg-black/50 z-50"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
+          {isMobileMenuOpen && (
+            <div
+              className="fixed inset-0 bg-black/50 z-50"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+          )}
+
+          <div
+            className={`fixed inset-0 z-50 bg-card transform transition-transform duration-300 ${
+              isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div className="flex h-full flex-col">
+              <div className="flex items-center justify-between p-6 border-b">
+                <SidebarHeader />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <X className="h-6 w-6" />
+                </Button>
+              </div>
+
+              <SidebarNavigation
+                menuItems={menuItems}
+                handleNavigation={handleNavigation}
+              />
+
+              <SidebarFooter
+                handleLogout={handleLogout}
+                isLoggingOut={isLoggingOut}
+              />
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="h-full w-64 flex-col bg-card border-r flex">
+          <div className="p-6 border-b">
+            <SidebarHeader />
+          </div>
+
+          <SidebarNavigation
+            menuItems={menuItems}
+            handleNavigation={handleNavigation}
+          />
+
+          <SidebarFooter
+            handleLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+          />
+        </div>
       )}
 
-      {/* Mobile Menu */}
-      <div
-        className={`md:hidden fixed inset-0 z-50 bg-card transform transition-transform duration-300 ${
-          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <div className="flex h-full flex-col">
-          {/* Mobile Header */}
-          <div className="flex items-center justify-between p-6 border-b">
-            <div className="flex items-center gap-2">
-              <Dumbbell className="h-8 w-8 text-primary" />
-              <div>
-                <h1 className="text-xl font-bold text-primary">Power Gym</h1>
-                <p className="text-sm text-muted-foreground">Panel Admin</p>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <X className="h-6 w-6" />
-            </Button>
-          </div>
-
-          {/* Mobile Navigation */}
-          <nav className="flex-1 p-4">
-            <div className="space-y-2">
-              {menuItems.map((item) => {
-                const Icon = item.icon
-                return (
-                  <Link key={item.href} href={item.href} onClick={() => setIsMobileMenuOpen(false)}>
-                    <Button variant={item.active ? "default" : "ghost"} className="w-full justify-start gap-2">
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </Button>
-                  </Link>
-                )
-              })}
-            </div>
-
-            <div className="mt-6">
-              <Link href="/admin/events/new" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button className="w-full gap-2">
-                  <Plus className="h-4 w-4" />
-                  Crear Evento
-                </Button>
-              </Link>
-            </div>
-          </nav>
-
-          {/* Mobile Footer */}
-          <div className="p-4 border-t">
-            <Button
-              variant="outline"
-              className="w-full gap-2 bg-transparent"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-            >
-              <LogOut className="h-4 w-4" />
-              {isLoggingOut ? "Cerrando..." : "Cerrar Sesión"}
-            </Button>
-          </div>
+      {isNavigating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <Loader />
         </div>
-      </div>
-
-      {/* Desktop Sidebar */}
-      <div className="hidden md:flex h-full w-64 flex-col bg-card border-r">
-        {/* Header */}
-        <div className="flex items-center gap-2 p-6 border-b">
-          <Dumbbell className="h-8 w-8 text-primary" />
-          <div>
-            <h1 className="text-xl font-bold text-primary">Power Gym</h1>
-            <p className="text-sm text-muted-foreground">Panel Admin</p>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 p-4">
-          <div className="space-y-2">
-            {menuItems.map((item) => {
-              const Icon = item.icon
-              return (
-                <Link key={item.href} href={item.href}>
-                  <Button variant={item.active ? "default" : "ghost"} className="w-full justify-start gap-2">
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </Button>
-                </Link>
-              )
-            })}
-          </div>
-
-          <div className="mt-6">
-            <Link href="/admin/events/new">
-              <Button className="w-full gap-2">
-                <Plus className="h-4 w-4" />
-                Crear Evento
-              </Button>
-            </Link>
-          </div>
-        </nav>
-
-        {/* Footer */}
-        <div className="p-4 border-t">
-          <Button
-            variant="outline"
-            className="w-full gap-2 bg-transparent"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-          >
-            <LogOut className="h-4 w-4" />
-            {isLoggingOut ? "Cerrando..." : "Cerrar Sesión"}
-          </Button>
-        </div>
-      </div>
+      )}
     </>
-  )
+  );
 }
