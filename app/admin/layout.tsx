@@ -19,8 +19,11 @@ export default async function AdminLayout({
     redirect("/auth/login");
   }
 
-  // Check if user is admin
   const profile = await getUserRole(supabase, user.id);
+
+  if (!profile) {
+    redirect("/auth/login");
+  }
 
   if (!profile || profile !== "admin") {
     redirect("dashboard");
