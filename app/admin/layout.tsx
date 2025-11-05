@@ -1,8 +1,8 @@
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { createClient } from "@/lib/supabase/server";
-import { getUserRole } from "@/lib/userData";
 import { redirect } from "next/navigation";
 import type React from "react";
+import { getUserRole } from "../user/actions";
 
 export default async function AdminLayout({
   children,
@@ -19,7 +19,7 @@ export default async function AdminLayout({
     redirect("/auth/login");
   }
 
-  const profile = await getUserRole(supabase, user.id);
+  const profile = await getUserRole(user.id);
 
   if (!profile) {
     redirect("/auth/login");

@@ -4,11 +4,11 @@ import type React from "react";
 
 import { Loader } from "@/components/loader";
 import { createClient } from "@/lib/supabase/client";
-import { getUserRole } from "@/lib/userData";
 import { Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { getUserRole } from "../../user/actions";
 
 export default function LoginPage() {
   const [email, setEmail] = useState<string>("");
@@ -33,7 +33,7 @@ export default function LoginPage() {
       });
       if (error) throw error;
 
-      const role: string = await getUserRole(supabase, data.user.id);
+      const role: string = await getUserRole(data.user.id);
 
       const isAdmin = role === "admin";
       router.push(isAdmin ? "/admin/dashboard" : "/user/dashboard");

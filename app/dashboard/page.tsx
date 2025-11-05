@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { getUserRole } from "@/lib/userData";
 import { redirect } from "next/navigation";
+import { getUserRole } from "../user/actions";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -13,7 +13,7 @@ export default async function DashboardPage() {
     redirect("/auth/login");
   }
 
-  const profile = await getUserRole(supabase, user.id);
+  const profile = await getUserRole(user.id);
 
   if (profile === "admin") {
     redirect("/admin/dashboard");

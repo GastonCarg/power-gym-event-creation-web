@@ -20,6 +20,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { createEvent } from "../actions";
 
 const eventTypes = [
   { value: "taekwondo", label: "Taekwondo" },
@@ -59,21 +60,7 @@ export default function NewEventPage() {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuario no autenticado");
 
-      const { error: insertError } = await supabase.from("events").insert({
-        title: formData.title,
-        description: formData.description,
-        event_type: formData.event_type,
-        start_date: formData.start_date,
-        end_date: formData.end_date,
-        max_participants: formData.max_participants
-          ? Number.parseInt(formData.max_participants)
-          : null,
-        price: Number.parseFloat(formData.price),
-        is_active: formData.is_active,
-        created_by: user.id,
-      });
-
-      if (insertError) throw insertError;
+      await createEvent({ ...formData, created_by: user.id });
 
       router.push("/admin/events");
     } catch (error: unknown) {

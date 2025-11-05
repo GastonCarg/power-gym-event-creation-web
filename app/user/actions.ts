@@ -1,6 +1,9 @@
-import { SupabaseClient } from "@supabase/supabase-js";
+"use server";
 
-export async function getUserProfile(supabase: SupabaseClient, userId: string): Promise<any> {
+import { createClient } from "@/lib/supabase/server";
+
+export async function getUserProfile(userId: string): Promise<any> {
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
     .select("*")
@@ -10,7 +13,8 @@ export async function getUserProfile(supabase: SupabaseClient, userId: string): 
   return data;
 }
 
-export async function getUserRegistrations(supabase: SupabaseClient, userId: string): Promise<any[]> {
+export async function getUserRegistrations(userId: string): Promise<any[]> {
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("registrations")
     .select("*, events(*)")
@@ -19,7 +23,8 @@ export async function getUserRegistrations(supabase: SupabaseClient, userId: str
   return data || [];
 }
 
-export async function getUserRole(supabase: SupabaseClient, userId: string): Promise<string> {
+export async function getUserRole(userId: string): Promise<string> {
+  const supabase = await createClient();
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("role")

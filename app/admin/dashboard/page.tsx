@@ -1,30 +1,27 @@
 import { StatsCard } from "@/components/stats-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { calculateTotalRevenue } from "@/lib/utils";
+import { Calendar, CheckCircle, Clock, DollarSign, Users } from "lucide-react";
 import {
   getActiveEvents,
   getAllEvents,
   getUpcomingEvents,
-} from "@/lib/eventsData";
+} from "../events/actions";
 import {
-  calculateTotalRevenue,
   getAllRegistrations,
   getPaidRegistrations,
   getRecentRegistrations,
-} from "@/lib/registrationsData";
-import { createClient } from "@/lib/supabase/server";
-import { Calendar, CheckCircle, Clock, DollarSign, Users } from "lucide-react";
+} from "../registrations/actions";
 
 export default async function AdminDashboardPage() {
-  const supabase = await createClient();
+  const events = await getAllEvents();
+  const activeEvents = await getActiveEvents();
+  const upcomingEvents = await getUpcomingEvents(5);
 
-  const events = await getAllEvents(supabase);
-  const activeEvents = await getActiveEvents(supabase);
-  const upcomingEvents = await getUpcomingEvents(supabase, 5);
-
-  const registrations = await getAllRegistrations(supabase);
-  const paidRegistrations = await getPaidRegistrations(supabase);
+  const registrations = await getAllRegistrations();
+  const paidRegistrations = await getPaidRegistrations();
   const totalRevenue = calculateTotalRevenue(paidRegistrations);
-  const recentRegistrations = await getRecentRegistrations(supabase, 5);
+  const recentRegistrations = await getRecentRegistrations(5);
 
   return (
     <div className="p-6 space-y-6">

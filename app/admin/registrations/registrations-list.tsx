@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { RegistrationFilters } from "@/lib/registrationsData";
+import type { RegistrationFilters } from "./actions";
 import {
   CheckCircle,
   Clock,

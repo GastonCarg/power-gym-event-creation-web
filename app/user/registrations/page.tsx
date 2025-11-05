@@ -2,10 +2,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { getUserRegistrations } from "@/lib/registrationsData";
 import { ArrowLeft, Calendar, Clock, DollarSign, Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getUserRegistrations } from "../../admin/registrations/actions";
 
 export default async function UserRegistrationsPage() {
   const supabase = await createClient()
@@ -18,7 +18,7 @@ export default async function UserRegistrationsPage() {
     redirect("/auth/login")
   }
 
-  const registrations = await getUserRegistrations(supabase, user.id)
+  const registrations = await getUserRegistrations(user.id)
 
   const upcomingRegistrations = registrations?.filter((reg) => new Date(reg.events?.start_date || "") > new Date())
   const pastRegistrations = registrations?.filter((reg) => new Date(reg.events?.start_date || "") <= new Date())

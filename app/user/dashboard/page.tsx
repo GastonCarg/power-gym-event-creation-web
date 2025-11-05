@@ -1,12 +1,12 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getAvailableEvents } from "@/lib/eventsData";
 import { createClient } from "@/lib/supabase/server";
-import { getUserProfile, getUserRegistrations } from "@/lib/userData";
 import { Calendar, Clock, Dumbbell, LogOut } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getAvailableEvents } from "../../admin/events/actions";
+import { getUserProfile, getUserRegistrations } from "../actions";
 
 export default async function UserDashboardPage() {
   const supabase = await createClient();
@@ -18,16 +18,13 @@ export default async function UserDashboardPage() {
   if (!user) {
     redirect("/auth/login");
   }
-  const profile = await getUserProfile(supabase, user.id);
-  const userRegistrations = await getUserRegistrations(supabase, user.id);
+  const profile = await getUserProfile(user.id);
+  const userRegistrations = await getUserRegistrations(user.id);
 
   const registeredEventIds =
     userRegistrations?.map((reg) => reg.event_id) || [];
 
-  const availableEvents = await getAvailableEvents(
-    supabase,
-    registeredEventIds
-  );
+  const availableEvents = await getAvailableEvents(registeredEventIds);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-primary/10">

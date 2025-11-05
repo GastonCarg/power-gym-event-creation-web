@@ -10,9 +10,8 @@ import {
   LogOut,
   Menu,
   Plus,
-  Settings,
   Users,
-  X,
+  X
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -154,12 +153,12 @@ export function AdminSidebar({ currentPath }: AdminSidebarProps) {
       href: "/admin/registrations",
       active: currentPath === "/admin/registrations",
     },
-    {
-      icon: Settings,
-      label: "Configuración",
-      href: "/admin/settings",
-      active: currentPath === "/admin/settings",
-    },
+    // {
+    //   icon: Settings,
+    //   label: "Configuración",
+    //   href: "/admin/settings",
+    //   active: currentPath === "/admin/settings",
+    // },
   ];
 
   return (
