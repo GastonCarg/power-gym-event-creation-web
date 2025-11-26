@@ -1,6 +1,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Native datetime-local input styling - Power Gym brand */
+input[type="datetime-local"] {
+  @apply accent-primary;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  @apply cursor-pointer opacity-75 hover:opacity-100 transition-opacity;
+}
+
+input[type="datetime-local"]::-webkit-outer-spin-button,
+input[type="datetime-local"]::-webkit-inner-spin-button {
+  @apply appearance-none;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
