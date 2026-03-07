@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Plus,
+  Tag,
   Users,
   X
 } from "lucide-react";
@@ -148,17 +149,17 @@ export function AdminSidebar({ currentPath }: AdminSidebarProps) {
       active: currentPath === "/admin/events",
     },
     {
+      icon: Tag,
+      label: "Tipos de Eventos",
+      href: "/admin/event-types",
+      active: currentPath === "/admin/event-types",
+    },
+    {
       icon: Users,
       label: "Inscripciones",
       href: "/admin/registrations",
       active: currentPath === "/admin/registrations",
     },
-    // {
-    //   icon: Settings,
-    //   label: "Configuración",
-    //   href: "/admin/settings",
-    //   active: currentPath === "/admin/settings",
-    // },
   ];
 
   return (

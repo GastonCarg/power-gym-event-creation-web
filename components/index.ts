@@ -1,4 +1,5 @@
 export { AdminSidebar } from "./admin-sidebar";
+export { GoBack } from "./back-button";
 export { Loader } from "./loader";
 export { PaymentForm } from "./payment-form";
 export { RegistrationForm } from "./registration-form";

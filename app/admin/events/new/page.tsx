@@ -32,20 +32,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createEvent } from "../actions";
-
-const eventTypes = [
-  { value: "taekwondo", label: "Taekwondo" },
-  { value: "Simulación de Disparos", label: "Simulación de Disparos" },
-  { value: "Defensa Personal", label: "Defensa Personal" },
-  { value: "Fitness", label: "Fitness" },
-  { value: "Artes Marciales", label: "Artes Marciales" },
-  { value: "Otro", label: "Otro" },
-];
+import { getAllEventTypes, type EventType } from "@/app/admin/event-types/actions";
 
 export default function NewEventPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [eventTypes, setEventTypes] = useState<EventType[]>([]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -62,7 +55,6 @@ export default function NewEventPage() {
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [dateError, setDateError] = useState<string>("");
 
-  // Initialize default dates: today at 00:00 for start, 23:59 for end
   useEffect(() => {
     const today = new Date();
     const startOfDay = new Date(today);
@@ -79,6 +71,8 @@ export default function NewEventPage() {
       start_date: startOfDay.toISOString(),
       end_date: endOfDay.toISOString(),
     }));
+
+    getAllEventTypes().then(setEventTypes);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -239,8 +233,8 @@ export default function NewEventPage() {
                 </SelectTrigger>
                 <SelectContent>
                   {eventTypes.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
+                    <SelectItem key={type.id} value={type.name}>
+                      {type.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

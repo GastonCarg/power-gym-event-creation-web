@@ -1,17 +1,19 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GoBack } from "@/components";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import {
-  ArrowLeft,
   Calendar,
   CheckCircle,
   Clock,
   DollarSign,
-  Edit,
   XCircle,
 } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export default async function EventDetailsPage({
@@ -21,6 +23,8 @@ export default async function EventDetailsPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+
+  console.log(GoBack);
 
   // Get event details
   const { data: event } = await supabase
@@ -56,7 +60,7 @@ export default async function EventDetailsPage({
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center gap-4">
+      {/* <div className="flex items-center gap-4">
         <Link href="/admin/events">
           <Button variant="outline" size="sm" className="gap-2 bg-transparent">
             <ArrowLeft className="h-4 w-4" />
@@ -75,7 +79,13 @@ export default async function EventDetailsPage({
             Editar Evento
           </Button>
         </Link>
-      </div>
+      </div> */}
+
+      <GoBack>
+        <GoBack.Button href="/admin/events" text="Volver" />
+        <GoBack.Title title="Detalles del Evento e inscripciones" />
+        <GoBack.Button href={`/admin/events/${id}/edit`} text="Editar Evento" />
+      </GoBack>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Event Details */}
@@ -236,7 +246,11 @@ export default async function EventDetailsPage({
 
               <div className="pt-4 border-t">
                 <p className="text-2xl font-bold text-primary">
-                  ${totalRevenue.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  $
+                  {totalRevenue.toLocaleString("es-AR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   Ingresos totales
